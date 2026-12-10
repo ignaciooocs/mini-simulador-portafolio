@@ -15,7 +15,7 @@ npm run dev        # abre http://localhost:5173
 ## Cómo correr las pruebas
 | Comando | Qué hace |
 |---|---|
-| `npm test` | Pruebas unitarias de la lógica (compra, venta, rentabilidad, simulación) y prueba de componente |
+| `npm test` | Pruebas unitarias de la lógica (compra, venta, rentabilidad, simulación) y prueba de componente (comprar: saldo y mensaje de confirmación) |
 | `npm run e2e` | Prueba en navegador: comprar → recargar → sigue ahí. La primera vez: `npx playwright install chromium` |
 | `npm run check` | Typecheck + lint + pruebas + build |
 
@@ -23,10 +23,12 @@ npm run dev        # abre http://localhost:5173
 - Parte con un saldo de $1.000.000 CLP.
 - Comprar y vender cada activo indicando la cantidad (hasta 8 decimales, con coma o punto), con monto estimado y máximo que se puede comprar.
 - No deja comprar más de lo que permite el saldo ni vender más de lo que se tiene (mensajes en español).
-- Muestra saldo disponible, valor de las posiciones, valor total del portafolio y rentabilidad (% y $).
+- Confirma cada operación: "Compraste 2 AAPL por $360.000".
+- Muestra saldo disponible, valor de las posiciones, valor total del portafolio y rentabilidad (% y $). El **?** junto al valor total y la rentabilidad explica cómo se calculan.
 - Botón **Simular mercado**: cambia cada precio al azar entre −10 % y +10 %.
 - Botón **Reiniciar** (pide confirmación).
 - Los datos se mantienen al recargar la página.
+- Mientras carga se ve un esqueleto de la pantalla; si algo falla, una pantalla de error con **Reintentar** y **Reiniciar portafolio**.
 
 ## Reglas de negocio
 - **Comprar:** costo = cantidad × precio actual. Se rechaza si el costo supera el saldo.
@@ -47,22 +49,32 @@ src/
     storage.ts      leer y guardar en localStorage
     hooks.ts        usePortafolio: estado + guardado automático + acciones
     format.ts       formato chileno de pesos, cantidades y porcentajes
-    components/     ResumenCards, ActivosTable, OperacionForm, PosicionesTable
+    components/     ResumenCards, ActivosTable, OperacionForm, PosicionesTable, PortafolioSkeleton
   pages/PortafolioPage.tsx   la pantalla (+ prueba de componente)
+  components/layout/ErrorBoundary.tsx   pantalla de error
+  components/ui/             componentes de shadcn/ui
+  main.tsx                   carga la pantalla (lazy + Suspense con el esqueleto, dentro de ErrorBoundary)
 e2e/portafolio.spec.ts       prueba en navegador
 ```
 Flujo: **pantalla → `usePortafolio` → `logic.ts` (cálculos) + `storage.ts` (localStorage)**.
 
 ## Decisiones técnicas
 - **Lógica pura separada de React:** `logic.ts` recibe el portafolio y devuelve uno nuevo, sin tocar la pantalla ni `localStorage`. Así se prueba fácil y la pantalla solo muestra.
+- **Validación en dos pasos:** Zod revisa que lo escrito sea un número válido (`schema.ts`); después `logic.ts` revisa que alcance el saldo o que se tenga la cantidad a vender.
 - **Errores con `throw`:** si una compra o venta no es válida, la función lanza un `Error` con el motivo; el formulario lo atrapa y lo muestra.
 - **Azar inyectable:** `simulateMercado(portafolio, random)` recibe la función aleatoria, así en las pruebas uso un valor fijo.
 - **Datos guardados validados con Zod:** si lo guardado está corrupto, se parte de cero en vez de romper la app.
+- **Pantalla de error (`ErrorBoundary`):** si algo falla al dibujar, se ve un mensaje con opciones en vez de una página en blanco. "Reiniciar portafolio" borra lo guardado, por si eso causó el error.
 
 ## Uso de IA
-Usé IA (Claude Code) como asistente para acelerar. Definí las reglas, revisé y probé el código, y lo simplifiqué para que cada parte sea fácil de entender.
+Usé IA (Claude Code) como asistente para acelerar: definí las reglas y los criterios, revisé y probé cada cambio, y simplifiqué el código para poder explicar cada parte.
+
+## Tiempo invertido
+Cerca de 1 h 05 min (11:26 → 12:30), contando una primera versión que rehice más simple para que fuera fácil de explicar.
 
 ## Qué mejoraría con más tiempo
 - Historial de operaciones y gráfico del valor del portafolio.
 - Mostrar cuánto cambió cada precio en la última simulación.
 - Separar la ganancia de las ventas de la ganancia de lo que todavía se tiene.
+- Más pruebas de la pantalla: vender, simular mercado y reiniciar.
+- Que las ayudas (**?**) se abran con un toque en el celular (hoy funcionan con mouse y teclado).
