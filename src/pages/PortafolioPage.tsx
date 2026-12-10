@@ -1,5 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { VARIACION_MAXIMA } from '@/features/portafolio/activos'
 import { ActivosTable } from '@/features/portafolio/components/ActivosTable'
 import { OperacionForm } from '@/features/portafolio/components/OperacionForm'
 import { PosicionesTable } from '@/features/portafolio/components/PosicionesTable'
@@ -21,7 +23,15 @@ export function PortafolioPage() {
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Simulador de portafolio</h1>
         <div className="flex gap-2">
-          <Button onClick={simulateMercado}>Simular mercado</Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button onClick={simulateMercado}>Simular mercado</Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              Cambia cada precio al azar entre −{VARIACION_MAXIMA * 100} % y +
+              {VARIACION_MAXIMA * 100} %
+            </TooltipContent>
+          </Tooltip>
           <Button variant="outline" onClick={reiniciar}>
             Reiniciar
           </Button>
