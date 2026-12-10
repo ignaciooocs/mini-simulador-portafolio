@@ -21,3 +21,8 @@ export function loadPortafolio(): Portafolio {
 export function savePortafolio(portafolio: Portafolio) {
   localStorage.setItem(CLAVE, JSON.stringify(portafolio))
 }
+
+/** Borra lo guardado: al recargar, la app parte del estado inicial. */
+export function clearPortafolio() {
+  localStorage.removeItem(CLAVE)
+}
