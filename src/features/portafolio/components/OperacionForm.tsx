@@ -21,14 +21,20 @@ export function OperacionForm({ portafolio, onBuy, onSell }: Props) {
   const [ticker, setTicker] = useState(ACTIVOS[0].ticker)
   const [texto, setTexto] = useState('')
   const [error, setError] = useState('')
+  const [exito, setExito] = useState('')
 
   const precio = portafolio.precios[ticker]
   const cantidad = cantidadSchema.safeParse(texto)
 
-  function operar(operacion: typeof onBuy) {
+  function operar(operacion: typeof onBuy, verbo: 'Compraste' | 'Vendiste') {
+    setExito('')
     if (!cantidad.success) return setError(cantidad.error.issues[0].message)
     try {
       operacion(ticker, cantidad.data)
+      // Confirma qué se hizo: el formulario se limpia y sin este mensaje no queda rastro de la operación
+      setExito(
+        `${verbo} ${formatCantidad(cantidad.data)} ${ticker} por ${formatCLP(cantidad.data * precio)}`,
+      )
       setTexto('')
       setError('')
     } catch (e) {
@@ -47,6 +53,7 @@ export function OperacionForm({ portafolio, onBuy, onSell }: Props) {
           onChange={(e) => {
             setTicker(e.target.value)
             setError('')
+            setExito('')
           }}
           className="h-9 rounded-md border bg-transparent px-3 text-sm"
         >
@@ -66,11 +73,19 @@ export function OperacionForm({ portafolio, onBuy, onSell }: Props) {
           inputMode="decimal"
           placeholder="Ej: 0,5"
           value={texto}
-          onChange={(e) => setTexto(e.target.value)}
+          onChange={(e) => {
+            setTexto(e.target.value)
+            setExito('')
+          }}
         />
         {error && (
           <p role="alert" className="text-sm text-red-600">
             {error}
+          </p>
+        )}
+        {exito && (
+          <p role="status" className="text-sm text-green-600">
+            {exito}
           </p>
         )}
       </div>
@@ -83,8 +98,8 @@ export function OperacionForm({ portafolio, onBuy, onSell }: Props) {
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <Button onClick={() => operar(onBuy)}>Comprar</Button>
-        <Button variant="outline" onClick={() => operar(onSell)}>
+        <Button onClick={() => operar(onBuy, 'Compraste')}>Comprar</Button>
+        <Button variant="outline" onClick={() => operar(onSell, 'Vendiste')}>
           Vender
         </Button>
       </div>

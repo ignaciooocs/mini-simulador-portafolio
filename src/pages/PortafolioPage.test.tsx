@@ -17,4 +17,5 @@ it('al comprar 2 AAPL el saldo baja de $1.000.000 a $640.000', async () => {
   await user.click(screen.getByRole('button', { name: 'Comprar' }))
 
   expect(within(saldo).getByText('$640.000')).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent('Compraste 2 AAPL por $360.000')
 })
